@@ -10,7 +10,12 @@
 ├── utils.py         # 工具函数模块
 ├── ngram_model.py   # 核心 N-Gram 模型
 ├── demo.py          # 演示脚本
-├── test_ngram.py    # 单元测试
+├── test_ngram.py    # unittest 单元测试
+├── pytest.ini       # pytest 配置文件
+├── tests/           # pytest 测试目录
+│   ├── conftest.py  # 公共 fixtures
+│   ├── unit/        # 单元测试
+│   └── integration/ # 集成测试
 └── README.md        # 项目文档
 ```
 
@@ -241,22 +246,121 @@ class CustomNGramModel(NGramModel):
         pass
 ```
 
-## 运行测试
+## 测试运行说明
+
+### 测试环境依赖
+
+本项目测试仅使用 Python 标准库和 pytest 框架，无需额外安装其他依赖。
+
+安装 pytest（如未安装）：
+
+```bash
+pip install pytest
+```
+
+如需生成覆盖率报告，还需安装 pytest-cov：
+
+```bash
+pip install pytest-cov
+```
+
+### 测试目录结构
+
+```
+tests/
+├── __init__.py
+├── conftest.py           # 公共 fixtures 定义
+├── unit/                 # 单元测试
+│   ├── __init__.py
+│   ├── test_config.py    # 配置模块测试
+│   ├── test_utils.py     # 工具函数测试
+│   └── test_ngram_model.py  # 核心模型测试
+└── integration/          # 集成测试
+    ├── __init__.py
+    └── test_pipeline.py  # 端到端流程测试
+```
+
+### 运行单元测试
+
+运行所有单元测试：
+
+```bash
+pytest tests/unit/ -v
+```
+
+运行指定模块的单元测试：
+
+```bash
+pytest tests/unit/test_config.py -v
+pytest tests/unit/test_utils.py -v
+pytest tests/unit/test_ngram_model.py -v
+```
+
+### 运行集成测试
+
+运行所有集成测试：
+
+```bash
+pytest tests/integration/ -v
+```
+
+### 运行所有测试
+
+运行完整测试套件：
+
+```bash
+pytest -v
+```
+
+### 生成覆盖率报告
+
+#### 控制台输出覆盖率报告
+
+```bash
+pytest --cov=. --cov-report=term-missing
+```
+
+#### 生成 HTML 覆盖率报告
+
+```bash
+pytest --cov=. --cov-report=html
+```
+
+生成的 HTML 报告位于 `htmlcov/` 目录下，使用浏览器打开 `htmlcov/index.html` 即可查看详细的覆盖率报告。
+
+#### 同时生成控制台和 HTML 报告
+
+```bash
+pytest --cov=. --cov-report=term-missing --cov-report=html
+```
+
+### 测试覆盖率目标
+
+测试用例覆盖核心函数（`train()`、`predict_next()`、`generate_text()`、`calculate_perplexity()` 等）覆盖率 > 80%。
+
+### 测试用例分类
+
+测试用例覆盖以下场景：
+
+| 测试类型 | 测试内容 |
+|---------|---------|
+| 正向场景 | 有效输入的正常功能测试 |
+| 边界场景 | 边界值、空值、极限值测试 |
+| 异常场景 | 无效输入、类型错误、异常处理测试 |
+
+### 测试覆盖模块
+
+- **配置模块 (config.py)**：参数验证、枚举类取值、默认配置实例
+- **工具函数模块 (utils.py)**：语料生成、数据集划分、文本分词/还原、语料统计
+- **核心模型模块 (ngram_model.py)**：初始化、训练、概率计算、预测、文本生成、困惑度计算
+
+### 运行原有 unittest 测试
+
+仍可运行原有的 unittest 测试：
 
 ```bash
 python test_ngram.py
 ```
-
-测试覆盖：
-- 模型初始化和训练
-- 概率计算
-- 下一个词预测
-- 文本生成
-- 困惑度计算
-- 异常处理
-- 配置验证
-- 工具函数
-- 集成测试
 
 ## 重构前后的核心差异
 
