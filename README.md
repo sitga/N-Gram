@@ -243,20 +243,124 @@ class CustomNGramModel(NGramModel):
 
 ## 运行测试
 
+本项目支持两套测试体系：原有 unittest 测试和新增的 pytest 工程化测试体系。
+
+### 测试环境依赖
+
+本项目仅使用 Python 标准库，无需额外安装依赖。如需生成覆盖率报告，可安装 pytest-cov：
+
+```bash
+pip install pytest pytest-cov
+```
+
+### 运行 unittest 测试（原有）
+
 ```bash
 python test_ngram.py
 ```
 
-测试覆盖：
-- 模型初始化和训练
-- 概率计算
-- 下一个词预测
-- 文本生成
+### 运行 pytest 测试（推荐）
+
+#### 运行所有测试
+
+```bash
+pytest
+```
+
+#### 仅运行单元测试
+
+```bash
+pytest tests/unit/ -v
+```
+
+#### 仅运行集成测试
+
+```bash
+pytest tests/integration/ -v
+```
+
+#### 运行指定测试文件
+
+```bash
+pytest tests/unit/test_config.py -v
+pytest tests/unit/test_ngram_model.py -v
+```
+
+#### 运行指定测试类
+
+```bash
+pytest tests/unit/test_ngram_model.py::TestTrainMethod -v
+```
+
+#### 运行指定测试函数
+
+```bash
+pytest tests/unit/test_ngram_model.py::TestTrainMethod::test_train_state_change -v
+```
+
+### 生成覆盖率报告
+
+#### 控制台覆盖率报告
+
+```bash
+pytest --cov=. --cov-report=term
+```
+
+#### HTML 覆盖率报告（详细可视化）
+
+```bash
+pytest --cov=. --cov-report=html
+```
+
+生成的报告位于 `htmlcov/` 目录，打开 `htmlcov/index.html` 即可查看详细的覆盖率统计，包括：
+- 各文件覆盖率概览
+- 每行代码的覆盖情况
+- 缺失覆盖的代码行高亮
+- 按模块/函数统计的覆盖率
+
+#### 指定范围生成覆盖率
+
+```bash
+# 仅统计核心代码覆盖率（排除测试文件）
+pytest --cov=config --cov=utils --cov=ngram_model --cov-report=term --cov-report=html
+```
+
+### 测试文件结构
+
+```
+tests/
+├── conftest.py              # 公共 fixtures 定义
+├── unit/
+│   ├── test_config.py       # 配置模块单元测试
+│   ├── test_utils.py        # 工具函数单元测试
+│   └── test_ngram_model.py  # 核心模型单元测试
+└── integration/
+    └── test_full_pipeline.py # 端到端集成测试
+```
+
+### 测试覆盖范围
+
+**单元测试覆盖：**
+- 配置类参数验证逻辑
+- 枚举类型取值合法性
+- 语料生成与划分逻辑
+- 分词与还原正确性
+- 模型初始化与状态管理
+- 训练逻辑与输入校验
+- 概率计算与平滑算法
+- 下一个词预测与上下文规范化
+- 文本生成逻辑（带/不带种子）
 - 困惑度计算
-- 异常处理
-- 配置验证
-- 工具函数
-- 集成测试
+- 异常场景处理
+
+**集成测试覆盖：**
+- "生成语料→划分→训练→预测→生成→评估" 全流程
+- 不同 N 值（1/2/3）全流程验证
+- 多种平滑方法（Add-1/Add-k/Kneser-Ney）兼容性
+- 多种采样策略（贪婪/加权随机/束搜索）兼容性
+- 自定义语料库适配性
+- 多次训练一致性
+- 不同测试集困惑度稳定性
 
 ## 重构前后的核心差异
 
