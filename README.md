@@ -6,12 +6,21 @@
 
 ```
 .
-├── config.py        # 配置管理模块
-├── utils.py         # 工具函数模块
-├── ngram_model.py   # 核心 N-Gram 模型
-├── demo.py          # 演示脚本
-├── test_ngram.py    # 单元测试
-└── README.md        # 项目文档
+├── config.py                    # 配置管理模块
+├── utils.py                     # 工具函数模块
+├── ngram_model.py               # 核心 N-Gram 模型
+├── demo.py                      # 演示脚本
+├── test_ngram.py                # 原有 unittest 测试
+├── pytest.ini                  # pytest 配置文件
+├── README.md                    # 项目文档
+└── tests/                       # pytest 测试目录
+    ├── conftest.py              # 公共 fixtures 定义
+    ├── unit/                    # 单元测试
+    │   ├── test_config.py       # 配置模块测试
+    │   ├── test_utils.py        # 工具函数模块测试
+    │   └── test_ngram_model.py  # 核心模型模块测试
+    └── integration/             # 集成测试
+        └── test_full_pipeline.py # 端到端流程测试
 ```
 
 ### 模块说明
@@ -241,22 +250,164 @@ class CustomNGramModel(NGramModel):
         pass
 ```
 
-## 运行测试
+## 测试运行说明
 
+本项目使用 **pytest** 作为测试框架，提供完整的单元测试和集成测试覆盖。
+
+### 测试环境依赖
+
+本项目仅使用 Python 标准库，无需额外安装依赖即可运行测试。
+
+如需生成覆盖率报告，需要安装 pytest-cov：
+```bash
+pip install pytest pytest-cov
+```
+
+### 测试目录结构
+
+```
+tests/
+├── conftest.py              # 公共 fixtures 定义
+├── unit/                    # 单元测试
+│   ├── test_config.py       # 配置模块测试
+│   ├── test_utils.py        # 工具函数模块测试
+│   └── test_ngram_model.py  # 核心模型模块测试
+└── integration/             # 集成测试
+    └── test_full_pipeline.py # 端到端流程测试
+```
+
+### 运行测试
+
+#### 运行所有测试
+```bash
+pytest
+```
+
+#### 运行单元测试
+```bash
+pytest tests/unit/
+```
+
+#### 运行集成测试
+```bash
+pytest tests/integration/
+```
+
+#### 运行特定测试文件
+```bash
+pytest tests/unit/test_config.py
+pytest tests/unit/test_utils.py
+pytest tests/unit/test_ngram_model.py
+```
+
+#### 运行特定测试类
+```bash
+pytest tests/unit/test_config.py::TestModelConfig
+```
+
+#### 运行特定测试函数
+```bash
+pytest tests/unit/test_config.py::TestModelConfig::test_valid_model_config_default
+```
+
+### 生成覆盖率报告
+
+#### 生成 HTML 覆盖率报告
+```bash
+pytest --cov=. --cov-report=html
+```
+报告将生成在 `htmlcov/` 目录下，打开 `htmlcov/index.html` 查看。
+
+#### 生成控制台覆盖率报告
+```bash
+pytest --cov=. --cov-report=term
+```
+
+#### 生成 XML 覆盖率报告（用于 CI/CD）
+```bash
+pytest --cov=. --cov-report=xml
+```
+
+#### 查看特定模块的覆盖率
+```bash
+pytest --cov=config --cov=utils --cov=ngram_model --cov-report=term
+```
+
+### 覆盖率报告查看方式
+
+1. **HTML 报告**（推荐）：
+   ```bash
+   pytest --cov=. --cov-report=html
+   # 然后在浏览器中打开 htmlcov/index.html
+   ```
+
+2. **控制台报告**：
+   ```bash
+   pytest --cov=. --cov-report=term-missing
+   # 显示缺失覆盖的行号
+   ```
+
+3. **仅显示覆盖率摘要**：
+   ```bash
+   pytest --cov=. --cov-report=term --cov-fail-under=80
+   # 如果覆盖率低于 80% 则测试失败
+   ```
+
+### 测试配置
+
+测试配置位于 `pytest.ini`，包含以下设置：
+- 测试目录：`tests/`
+- 忽略文件夹：`__pycache__`、`.venv` 等
+- 测试超时：30 秒
+- 标记分类：`unit`、`integration`、`slow`
+
+### 测试标记使用
+
+#### 运行单元测试（排除集成测试）
+```bash
+pytest -m unit
+```
+
+#### 运行集成测试
+```bash
+pytest -m integration
+```
+
+#### 排除慢速测试
+```bash
+pytest -m "not slow"
+```
+
+### 测试 Fixtures
+
+测试使用 `tests/conftest.py` 中定义的 fixtures：
+- `small_corpus`: 小型测试语料库（8 个句子）
+- `medium_corpus`: 中型测试语料库（20 个句子）
+- `synthetic_large_corpus`: 合成大型语料库（100 个句子）
+- `trained_bigram_model`: 预训练的 2-Gram 模型
+- `trained_trigram_model`: 预训练的 3-Gram 模型
+- 各配置类的默认实例 fixtures
+
+### 测试覆盖范围
+
+**单元测试覆盖**：
+- **config.py**: 配置类参数验证、枚举类取值、默认配置实例
+- **utils.py**: 语料生成、数据集划分、文本分词/还原、语料统计
+- **ngram_model.py**: 模型初始化、训练、概率计算、预测、生成、评估
+
+**集成测试覆盖**：
+- 完整流程：生成语料→划分数据集→训练→预测→生成→评估
+- 不同 N 值（1/2/3）的全流程测试
+- 不同平滑方法（Add-1/Add-k/Kneser-Ney）的全流程测试
+- 不同采样策略（贪婪/加权随机）的全流程测试
+- 自定义语料库的全流程适配性测试
+
+### 原有 unittest 测试
+
+项目仍保留原有的 unittest 测试文件 `test_ngram.py`，可通过以下方式运行：
 ```bash
 python test_ngram.py
 ```
-
-测试覆盖：
-- 模型初始化和训练
-- 概率计算
-- 下一个词预测
-- 文本生成
-- 困惑度计算
-- 异常处理
-- 配置验证
-- 工具函数
-- 集成测试
 
 ## 重构前后的核心差异
 
